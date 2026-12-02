@@ -4,3 +4,5 @@
 /src/main/java/com/finanzasplus/conexion/ConexionBD.java
 /src/main/java/com/finanzasplus/servlet/UsuarioServlet.java.bak
 /src/main/webapp/
+src/main/resources/application.properties
+target/

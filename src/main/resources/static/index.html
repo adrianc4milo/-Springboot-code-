@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinanzasPlus - Registro</title>
+    <title>FinanzasPlus - Registro e inicio de sesión</title>
 
     <style>
         body {
@@ -15,6 +16,8 @@
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
         .contenedor {
@@ -28,6 +31,12 @@
         h1 {
             color: #CFA3AE;
             text-align: center;
+        }
+
+        h2 {
+            color: #4B4248;
+            text-align: center;
+            font-size: 20px;
         }
 
         input {
@@ -54,9 +63,18 @@
             background-color: #B98C99;
         }
 
-        #mensaje {
+        p {
             text-align: center;
+        }
+
+        #mensaje, #mensajeLogin {
             margin-top: 15px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 25px 0;
         }
     </style>
 </head>
@@ -64,55 +82,138 @@
 <body>
 
     <div class="contenedor">
+
         <h1>FinanzasPlus</h1>
+
+        <!-- Formulario de registro -->
         <p>Registro de usuarios</p>
 
         <form id="formulario">
-            <input type="text" id="nombre" placeholder="Nombre completo" required>
 
-            <input type="email" id="correo" placeholder="Correo electrónico" required>
+            <input type="text" id="nombre"
+                   placeholder="Nombre completo" required>
 
-            <input type="password" id="contrasena" placeholder="Contraseña" required>
+            <input type="email" id="correo"
+                   placeholder="Correo electrónico" required>
+
+            <input type="password" id="contrasena"
+                   placeholder="Contraseña" required>
 
             <button type="submit">Registrar usuario</button>
+
         </form>
 
         <p id="mensaje"></p>
+
+        <hr>
+
+        <!-- Formulario de inicio de sesión -->
+        <h2>Iniciar sesión</h2>
+
+        <form id="formularioLogin">
+
+            <input type="email" id="correoLogin"
+                   placeholder="Correo electrónico" required>
+
+            <input type="password" id="contrasenaLogin"
+                   placeholder="Contraseña" required>
+
+            <button type="submit">Iniciar sesión</button>
+
+        </form>
+
+        <p id="mensajeLogin"></p>
+
     </div>
 
     <script>
+
+        // Servicio de registro de usuarios.
         const formulario = document.getElementById("formulario");
         const mensaje = document.getElementById("mensaje");
 
         formulario.addEventListener("submit", async function(evento) {
+
             evento.preventDefault();
 
-            const datos = new URLSearchParams();
-            datos.append("nombre", document.getElementById("nombre").value);
-            datos.append("correo", document.getElementById("correo").value);
-            datos.append("contrasena", document.getElementById("contrasena").value);
+            // Obtener los datos del formulario.
+            const datos = {
+                nombre: document.getElementById("nombre").value,
+                correo: document.getElementById("correo").value,
+                contrasena: document.getElementById("contrasena").value
+            };
 
             try {
-                const respuesta = await fetch("/usuarios", {
+
+                // Enviar los datos al servicio de registro.
+                const respuesta = await fetch("/api/auth/registro", {
                     method: "POST",
-                    body: datos
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(datos)
                 });
 
-                const resultado = await respuesta.text();
+                const resultado = await respuesta.json();
+
+                mensaje.textContent = resultado.mensaje;
+                mensaje.style.color = respuesta.ok ? "green" : "red";
 
                 if (respuesta.ok) {
-                    mensaje.textContent = resultado;
-                    mensaje.style.color = "green";
                     formulario.reset();
-                } else {
-                    mensaje.textContent = "No se pudo registrar el usuario.";
-                    mensaje.style.color = "red";
                 }
+
             } catch (error) {
+
                 mensaje.textContent = "Error al conectar con el servidor.";
                 mensaje.style.color = "red";
+
             }
         });
+
+
+        // Servicio de inicio de sesión.
+        const formularioLogin = document.getElementById("formularioLogin");
+        const mensajeLogin = document.getElementById("mensajeLogin");
+
+        formularioLogin.addEventListener("submit", async function(evento) {
+
+            evento.preventDefault();
+
+            // Obtener las credenciales del usuario.
+            const datos = {
+                correo: document.getElementById("correoLogin").value,
+                contrasena: document.getElementById("contrasenaLogin").value
+            };
+
+            try {
+
+                // Enviar los datos al servicio de autenticación.
+                const respuesta = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const resultado = await respuesta.json();
+
+                mensajeLogin.textContent = resultado.mensaje;
+                mensajeLogin.style.color = respuesta.ok ? "green" : "red";
+
+                if (respuesta.ok) {
+                    formularioLogin.reset();
+                }
+
+            } catch (error) {
+
+                mensajeLogin.textContent = "Error al conectar con el servidor.";
+                mensajeLogin.style.color = "red";
+
+            }
+        });
+
     </script>
 
 </body>
