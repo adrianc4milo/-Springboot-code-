@@ -1,0 +1,4 @@
+spring.datasource.url=jdbc:mysql://localhost:3306/finanzasplus
+spring.datasource.username=root
+spring.datasource.password=TU_CONTRASEÑA
+server.port=8081

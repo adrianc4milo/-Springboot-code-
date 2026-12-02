@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanzasPlus - Registro</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #FBF9FA;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            width: 330px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h1 {
+            color: #CFA3AE;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin: 9px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background-color: #CFA3AE;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #B98C99;
+        }
+
+        #mensaje {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+        <h1>FinanzasPlus</h1>
+        <p>Registro de usuarios</p>
+
+        <form id="formulario">
+            <input type="text" id="nombre" placeholder="Nombre completo" required>
+
+            <input type="email" id="correo" placeholder="Correo electrónico" required>
+
+            <input type="password" id="contrasena" placeholder="Contraseña" required>
+
+            <button type="submit">Registrar usuario</button>
+        </form>
+
+        <p id="mensaje"></p>
+    </div>
+
+    <script>
+        const formulario = document.getElementById("formulario");
+        const mensaje = document.getElementById("mensaje");
+
+        formulario.addEventListener("submit", async function(evento) {
+            evento.preventDefault();
+
+            const datos = new URLSearchParams();
+            datos.append("nombre", document.getElementById("nombre").value);
+            datos.append("correo", document.getElementById("correo").value);
+            datos.append("contrasena", document.getElementById("contrasena").value);
+
+            try {
+                const respuesta = await fetch("/usuarios", {
+                    method: "POST",
+                    body: datos
+                });
+
+                const resultado = await respuesta.text();
+
+                if (respuesta.ok) {
+                    mensaje.textContent = resultado;
+                    mensaje.style.color = "green";
+                    formulario.reset();
+                } else {
+                    mensaje.textContent = "No se pudo registrar el usuario.";
+                    mensaje.style.color = "red";
+                }
+            } catch (error) {
+                mensaje.textContent = "Error al conectar con el servidor.";
+                mensaje.style.color = "red";
+            }
+        });
+    </script>
+
+</body>
+</html>

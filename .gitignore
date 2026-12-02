@@ -1,0 +1,6 @@
+/target/
+/src/main/resources/application.properties
+/.vscode/
+/src/main/java/com/finanzasplus/conexion/ConexionBD.java
+/src/main/java/com/finanzasplus/servlet/UsuarioServlet.java.bak
+/src/main/webapp/
